@@ -97,3 +97,9 @@ License information will be added in a future update.
 - JSON security report generation
 - Automated unit testing
 - GitHub Actions continuous integration
+
+## License
+
+WebCheck is licensed under the MIT License.
+
+See the [LICENSE](LICENSE) file for details.
