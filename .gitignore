@@ -13,3 +13,5 @@ env/
 
 # Editor settings
 .vscode/
+# Generated security reports
+webcheck_report.json

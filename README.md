@@ -94,3 +94,6 @@ License information will be added in a future update.
 ---
 
 **WebCheck** — Learning website security one check at a time.
+- JSON security report generation
+- Automated unit testing
+- GitHub Actions continuous integration

@@ -23,6 +23,7 @@ def check_security_headers(url):
 
         found = 0
         missing = 0
+        header_results = {}
 
         for header, description in security_headers.items():
             value = response.headers.get(header)
@@ -31,11 +32,19 @@ def check_security_headers(url):
                 print("\n[FOUND]", header)
                 print("Value:", value)
                 found += 1
+                status = "Found"
             else:
                 print("\n[MISSING]", header)
                 missing += 1
+                status = "Missing"
 
             print("Purpose:", description)
+
+            header_results[header] = {
+                "status": status,
+                "value": value,
+                "purpose": description
+            }
 
         total = len(security_headers)
         score = round((found / total) * 100)
@@ -49,11 +58,29 @@ def check_security_headers(url):
         print("Security header coverage:", str(score) + "%")
         print("Note: This is a header coverage score, not a complete security rating.")
 
+        return {
+            "website": url,
+            "http_status": response.status_code,
+            "total_headers": total,
+            "headers_found": found,
+            "headers_missing": missing,
+            "coverage_percentage": score,
+            "header_details": header_results
+        }
+
     except requests.exceptions.SSLError:
         print("SSL Certificate Error")
+        return {
+            "website": url,
+            "error": "SSL Certificate Error"
+        }
 
     except requests.exceptions.RequestException as error:
         print("Connection Error:", error)
+        return {
+            "website": url,
+            "error": str(error)
+        }
 
 
 if __name__ == "__main__":
