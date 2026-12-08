@@ -1,9 +1,22 @@
 
 import socket
 
+
 def check_domain(domain):
     print("\nDOMAIN INFORMATION")
     print("==============================")
+
+    domain = domain.strip()
+
+    if not domain:
+        print("Error: Domain cannot be empty.")
+
+        return {
+            "domain": domain,
+            "ip_address": None,
+            "dns_resolution": "Failed",
+            "error": "Domain cannot be empty."
+        }
 
     try:
         ip_address = socket.gethostbyname(domain)
@@ -20,15 +33,26 @@ def check_domain(domain):
 
     except socket.gaierror:
         print("DNS Resolution: Failed")
-        print("Could not find the domain.")
+        print("Could not resolve the domain.")
 
         return {
             "domain": domain,
             "ip_address": None,
-            "dns_resolution": "Failed"
+            "dns_resolution": "Failed",
+            "error": "DNS resolution failed."
+        }
+
+    except OSError as error:
+        print("DNS Check Error:", error)
+
+        return {
+            "domain": domain,
+            "ip_address": None,
+            "dns_resolution": "Failed",
+            "error": str(error)
         }
 
 
 if __name__ == "__main__":
-    website = input("Enter domain (example: google.com): ").strip()
+    website = input("Enter domain (example: google.com): ")
     check_domain(website)
