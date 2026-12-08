@@ -41,7 +41,7 @@ def check_security_headers(url):
         score = round((found / total) * 100)
 
         print("\n================================")
-        print("WEBCheck SECURITY SUMMARY")
+        print("WEBCHECK SECURITY SUMMARY")
         print("================================")
         print("Total headers checked:", total)
         print("Headers found:", found)
@@ -56,9 +56,10 @@ def check_security_headers(url):
         print("Connection Error:", error)
 
 
-website = input("Enter HTTPS website URL: ").strip()
+if __name__ == "__main__":
+    website = input("Enter HTTPS website URL: ").strip()
 
-if website.startswith("https://"):
-    check_security_headers(website)
-else:
-    print("Please enter a URL starting with https://")
+    if website.startswith("https://"):
+        check_security_headers(website)
+    else:
+        print("Please enter a URL starting with https://")

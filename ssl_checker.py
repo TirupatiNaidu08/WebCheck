@@ -48,6 +48,6 @@ def check_ssl_certificate(hostname):
         print("SSL Check Failed:", error)
 
 
-website = input("Enter website domain (example: google.com): ").strip()
-
-check_ssl_certificate(website)
+if __name__ == "__main__":
+    website = input("Enter website domain (example: google.com): ").strip()
+    check_ssl_certificate(website)

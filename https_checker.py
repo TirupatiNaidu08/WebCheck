@@ -1,24 +1,16 @@
 
 import requests
 
-
 def check_https(url):
-
     print("\nChecking website:", url)
     print("--------------------------------")
 
-    # Check whether the URL starts with HTTPS
     if not url.startswith("https://"):
         print("HTTPS Status: NOT ENABLED")
         return
 
     try:
-        # Connect to the website
-        response = requests.get(
-            url,
-            timeout=10
-        )
-
+        response = requests.get(url, timeout=10)
         print("HTTPS Status: ENABLED")
         print("Website Status Code:", response.status_code)
         print("Connection: Successful")
@@ -30,7 +22,6 @@ def check_https(url):
         print("Connection Error:", error)
 
 
-# Ask the user for a website
-website = input("Enter website URL: ")
-
-check_https(website)
+if __name__ == "__main__":
+    website = input("Enter website URL: ").strip()
+    check_https(website)
