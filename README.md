@@ -103,3 +103,6 @@ License information will be added in a future update.
 WebCheck is licensed under the MIT License.
 
 See the [LICENSE](LICENSE) file for details.
+- URL validation and malformed input detection
+- Domain hostname extraction
+- Automated tests for URL validation

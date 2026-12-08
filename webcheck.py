@@ -4,6 +4,12 @@ from headers_checker import check_security_headers
 from ssl_checker import check_ssl_certificate
 from domain_checker import check_domain
 from report_generator import generate_report
+from url_validator import validate_website
+
+
+def get_hostname(url):
+    from urllib.parse import urlparse
+    return urlparse(url).hostname
 
 
 def main():
@@ -33,66 +39,45 @@ def main():
 
         website = input("Enter website domain or URL: ").strip()
 
-        if not website:
-            print("Please enter a website.")
+        is_valid, result = validate_website(website)
+
+        if not is_valid:
+            print("\nInvalid website:", result)
             continue
 
+        url = result
+        hostname = get_hostname(url)
+
         if choice == "1":
-            check_https(website)
+            check_https(url)
 
         elif choice == "2":
-            if not website.startswith("https://"):
-                website = "https://" + website
-
-            check_security_headers(website)
+            check_security_headers(url)
 
         elif choice == "3":
-            hostname = website.replace(
-                "https://", ""
-            ).replace(
-                "http://", ""
-            ).split("/")[0]
-
             check_ssl_certificate(hostname)
 
         elif choice == "4":
-            hostname = website.replace(
-                "https://", ""
-            ).replace(
-                "http://", ""
-            ).split("/")[0]
-
             check_domain(hostname)
 
         elif choice == "5":
-
-            hostname = website.replace(
-                "https://", ""
-            ).replace(
-                "http://", ""
-            ).split("/")[0]
 
             print("\nStarting complete security scan...")
 
             results = {}
 
             results["domain"] = check_domain(hostname)
-
-            url = website
-            if not url.startswith(("http://", "https://")):
-                url = "https://" + url
-
             results["https"] = check_https(url)
+            results["security_headers"] = check_security_headers(url)
 
             if url.startswith("https://"):
-                results["security_headers"] = check_security_headers(url)
+                results["ssl"] = check_ssl_certificate(hostname)
             else:
-                results["security_headers"] = {
-                    "website": url,
-                    "error": "HTTPS is not enabled"
+                results["ssl"] = {
+                    "hostname": hostname,
+                    "ssl_connection": "Not Checked",
+                    "error": "SSL check requires an HTTPS URL."
                 }
-
-            results["ssl"] = check_ssl_certificate(hostname)
 
             generate_report(results)
 
