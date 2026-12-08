@@ -2,7 +2,6 @@
 import socket
 
 def check_domain(domain):
-
     print("\nDOMAIN INFORMATION")
     print("==============================")
 
@@ -18,6 +17,6 @@ def check_domain(domain):
         print("Could not find the domain.")
 
 
-website = input("Enter domain (example: google.com): ").strip()
-
-check_domain(website)
+if __name__ == "__main__":
+    website = input("Enter domain (example: google.com): ").strip()
+    check_domain(website)
