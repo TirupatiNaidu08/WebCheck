@@ -1,6 +1,7 @@
 
 import requests
 
+
 def check_security_headers(url):
     print("\nWebsite:", url)
     print("================================")
@@ -68,15 +69,33 @@ def check_security_headers(url):
             "header_details": header_results
         }
 
+    except requests.exceptions.Timeout:
+        print("Connection Error: Request timed out.")
+
+        return {
+            "website": url,
+            "error": "Connection Timeout"
+        }
+
     except requests.exceptions.SSLError:
         print("SSL Certificate Error")
+
         return {
             "website": url,
             "error": "SSL Certificate Error"
         }
 
+    except requests.exceptions.ConnectionError:
+        print("Connection Error: Could not connect to website.")
+
+        return {
+            "website": url,
+            "error": "Connection Failed"
+        }
+
     except requests.exceptions.RequestException as error:
-        print("Connection Error:", error)
+        print("Request Error:", error)
+
         return {
             "website": url,
             "error": str(error)
