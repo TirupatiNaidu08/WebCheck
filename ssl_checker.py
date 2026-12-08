@@ -1,3 +1,4 @@
+
 import ssl
 import socket
 from datetime import datetime, timezone
@@ -8,10 +9,34 @@ def check_ssl_certificate(hostname):
     print("\nChecking SSL Certificate:", hostname)
     print("--------------------------------")
 
+    if not hostname or not isinstance(hostname, str):
+        print("Error: Invalid hostname.")
+
+        return {
+            "hostname": hostname,
+            "ssl_connection": "Failed",
+            "error": "Hostname cannot be empty."
+        }
+
+    hostname = hostname.strip()
+
+    if not hostname:
+        print("Error: Hostname cannot be empty.")
+
+        return {
+            "hostname": hostname,
+            "ssl_connection": "Failed",
+            "error": "Hostname cannot be empty."
+        }
+
     try:
         context = ssl.create_default_context()
 
-        with socket.create_connection((hostname, 443), timeout=10) as connection:
+        with socket.create_connection(
+            (hostname, 443),
+            timeout=10
+        ) as connection:
+
             with context.wrap_socket(
                 connection,
                 server_hostname=hostname
@@ -30,10 +55,20 @@ def check_ssl_certificate(hostname):
                     if key == "organizationName"
                 )
 
-                print("Certificate Issuer:", issuer_name or "Not available")
+                print(
+                    "Certificate Issuer:",
+                    issuer_name or "Not available"
+                )
+
+                expiry_value = certificate.get("notAfter")
+
+                if not expiry_value:
+                    raise ValueError(
+                        "Certificate expiry date is unavailable."
+                    )
 
                 expiry_date = datetime.strptime(
-                    certificate["notAfter"],
+                    expiry_value,
                     "%b %d %H:%M:%S %Y %Z"
                 ).replace(tzinfo=timezone.utc)
 
@@ -59,7 +94,34 @@ def check_ssl_certificate(hostname):
                     "certificate_status": status
                 }
 
-    except Exception as error:
+    except ssl.SSLCertVerificationError as error:
+        print("SSL Certificate Verification Failed:", error)
+
+        return {
+            "hostname": hostname,
+            "ssl_connection": "Failed",
+            "error": "SSL Certificate Verification Failed"
+        }
+
+    except socket.timeout:
+        print("SSL Check Failed: Connection timed out.")
+
+        return {
+            "hostname": hostname,
+            "ssl_connection": "Failed",
+            "error": "Connection Timeout"
+        }
+
+    except socket.gaierror:
+        print("DNS Resolution Failed.")
+
+        return {
+            "hostname": hostname,
+            "ssl_connection": "Failed",
+            "error": "DNS Resolution Failed"
+        }
+
+    except (ssl.SSLError, OSError, ValueError) as error:
         print("SSL Check Failed:", error)
 
         return {
@@ -70,5 +132,8 @@ def check_ssl_certificate(hostname):
 
 
 if __name__ == "__main__":
-    website = input("Enter website domain (example: google.com): ").strip()
+    website = input(
+        "Enter website domain (example: google.com): "
+    ).strip()
+
     check_ssl_certificate(website)
